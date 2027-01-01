@@ -1,4 +1,4 @@
-/* Kunim: bir gapdan ishlar ro'yxatini ajratish (o'zbekcha, internetsiz). */
+/* MIZAN: bir gapdan ishlar ro'yxatini ajratish (o'zbekcha, internetsiz). */
 (function (global) {
   'use strict';
 

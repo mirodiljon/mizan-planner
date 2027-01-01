@@ -1,4 +1,4 @@
-/* Kunim: asosiy ilova. */
+/* MIZAN: asosiy ilova. */
 (function () {
   'use strict';
   var D = window.KunimData, P = window.KunimParser, PT = window.PrayTimes, N = window.KunimNative;
@@ -202,7 +202,7 @@
 
   /* ---------------- ko'rinishlar ---------------- */
   function brand() {
-    return '<div class="brand"><div class="brand-mark">' + LOGO + '</div><div>Kunim<small>reja \u00b7 namoz \u00b7 zikr</small></div></div>';
+    return '<div class="brand"><div class="brand-mark">' + LOGO + '</div><div><span class="brand-name">MIZAN</span><small>Faith \u00b7 Life \u00b7 Balance</small></div></div>';
   }
   var NAV = [['today', 'Bugun', 'sun'], ['week', 'Hafta', 'cal'], ['namoz', 'Namoz', 'crescent'], ['duo', 'Zikr', 'beads'], ['men', 'Men', 'user']];
 
@@ -504,7 +504,7 @@
       '<form class="row mt12 wrap" data-f="exam"><input class="inp" name="title" placeholder="Fan nomi" style="flex:2;min-width:140px"><input class="inp" type="date" name="date" style="flex:1;min-width:140px"><button class="btn sm">' + ic('plus', 'sm') + 'Qo\u2018shish</button></form></div>' +
       '<div class="card"><div class="card-t" style="margin-bottom:6px">' + ic('copy') + 'Ma\u2019lumotlar</div><div class="tiny" style="margin-bottom:12px">Hammasi faqat shu qurilmada saqlanadi. Boshqa qurilmaga o\u2018tkazish uchun nusxa olib, u yerda tiklang.</div>' +
       '<div class="row wrap"><button class="btn sm ghost" data-a="export">Nusxa olish</button><button class="btn sm ghost" data-a="import">Tiklash</button>' + (S.tasks.length ? '' : '<button class="btn sm ghost" data-a="sample">Namuna</button>') + '<button class="btn sm ghost" data-a="wipe" style="color:#ff7a95">Hammasini o\u2018chirish</button></div></div>' +
-      '<div class="tiny" style="text-align:center;padding:8px">Kunim 1.0 \u00b7 shrift: Manrope, Fraunces, Amiri (OFL)</div>' +
+      '<div class="tiny" style="text-align:center;padding:8px">MIZAN 1.0 \u00b7 Faith. Life. Balance. \u00b7 shrift: Manrope, Fraunces, Amiri (OFL)</div>' +
       '</div></div>';
   }
 
@@ -513,7 +513,8 @@
     var s = UI.sheet; if (!s) return '';
     var inner = '';
     if (s.type === 'onboard') {
-      inner = '<h3>Assalomu alaykum!</h3><p class="sub" style="margin-top:-6px">Kunim kun rejasi, namoz vaqtlari va zikrni bir joyda yuritadi. Ikki narsani kiritsangiz bo\u2018ldi.</p>' +
+      inner = '<div class="ob-hero"><div class="ob-ar" lang="ar" dir="rtl">\u0645\u0650\u064a\u0632\u064e\u0627\u0646</div><div class="ob-name">MIZAN</div><div class="ob-tag">BALANCE YOUR LIFE</div></div>' +
+        '<h3>Assalomu alaykum!</h3><p class="sub" style="margin-top:-6px">MIZAN ibodat, o\u2018qish va kundalik hayotingizni muvozanatda tutishga yordam beradi: kun rejasi, namoz vaqtlari va zikr bir joyda. Ikki narsani kiritsangiz bo\u2018ldi.</p>' +
         '<div class="field"><label>ISMINGIZ</label><input class="inp" id="ob-name" placeholder="Masalan: Muslima" value="' + esc(S.name) + '"></div>' +
         '<div class="field"><label>SHAHRINGIZ</label><select class="inp" id="ob-city">' + D.CITIES.map(function (c, i) { return '<option value="' + i + '"' + (S.city && S.city.name === c.name ? ' selected' : (!S.city && c.name === 'Toshkent' ? ' selected' : '')) + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
         '<button class="btn grad block mt8" data-a="obsave">Boshlash</button>';
@@ -528,7 +529,7 @@
         '<div class="field"><label>TURI</label><div class="chips" style="flex-wrap:wrap">' + Object.keys(D.CATEGORIES).map(function (k) { return '<button class="chip' + (t.cat === k ? ' on' : '') + '" data-a="edcat" data-v="' + k + '">' + catDot(k) + '</button>'; }).join('') + '</div></div>' +
         '<div class="row wrap mt8"><button class="btn" data-a="edsave">Saqlash</button><button class="btn ghost" data-a="edtomorrow">Ertaga</button><button class="btn ghost" data-a="eddel" style="color:#ff7a95">' + ic('trash', 'sm') + 'O\u2018chirish</button></div>';
     } else if (s.type === 'export') {
-      inner = '<h3>Nusxa</h3><p class="sub">Bu matnni saqlab qo\u2018ying yoki boshqa qurilmadagi Kunim\u2019ga \u201cTiklash\u201d orqali qo\u2018ying.</p><textarea class="inp" id="ex-text" readonly>' + esc(JSON.stringify(S)) + '</textarea><div class="row mt12"><button class="btn" data-a="excopy">' + ic('copy', 'sm') + 'Nusxalash</button><button class="btn ghost" data-a="close">Yopish</button></div>';
+      inner = '<h3>Nusxa</h3><p class="sub">Bu matnni saqlab qo\u2018ying yoki boshqa qurilmadagi MIZAN\u2019ga \u201cTiklash\u201d orqali qo\u2018ying.</p><textarea class="inp" id="ex-text" readonly>' + esc(JSON.stringify(S)) + '</textarea><div class="row mt12"><button class="btn" data-a="excopy">' + ic('copy', 'sm') + 'Nusxalash</button><button class="btn ghost" data-a="close">Yopish</button></div>';
     } else if (s.type === 'import') {
       inner = '<h3>Tiklash</h3><p class="sub">Oldin olingan nusxani shu yerga qo\u2018ying. Hozirgi ma\u2019lumotlar uning o\u2018rniga almashadi.</p><textarea class="inp" id="im-text" placeholder="{&quot;v&quot;:1, ...}"></textarea><div class="row mt12"><button class="btn" data-a="imdo">Tiklash</button><button class="btn ghost" data-a="close">Bekor qilish</button></div>';
     } else if (s.type === 'wipe') {
@@ -676,7 +677,7 @@
       case 'import': UI.sheet = { type: 'import' }; break;
       case 'imdo': {
         try { var obj = JSON.parse(document.getElementById('im-text').value); if (!obj || obj.v !== 1) throw 0; S = Object.assign(defaults(), obj); tCache = {}; save(); syncReminders(); UI.sheet = null; toast('Tiklandi'); }
-        catch (e) { toast('Bu Kunim nusxasiga o\u2018xshamaydi'); return; }
+        catch (e) { toast('Bu MIZAN nusxasiga o\u2018xshamaydi'); return; }
         break;
       }
       case 'wipe': UI.sheet = { type: 'wipe' }; break;

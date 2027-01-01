@@ -1,14 +1,14 @@
 {
   "name": "kunim",
-  "productName": "Kunim",
+  "productName": "MIZAN",
   "version": "1.0.0",
-  "description": "Kunim: kun rejasi, namoz vaqtlari, duo va zikr",
-  "author": "Kunim",
+  "description": "MIZAN: Faith. Life. Balance. Kun rejasi, namoz vaqtlari, duo va zikr",
+  "author": "MIZAN",
   "main": "main.js",
   "private": true,
   "build": {
     "appId": "uz.kunim.planner",
-    "productName": "Kunim",
+    "productName": "MIZAN",
     "directories": {
       "output": "dist",
       "buildResources": "res"
@@ -37,7 +37,7 @@
       ],
       "icon": "res/icon.ico",
       "signAndEditExecutable": true,
-      "artifactName": "Kunim-Windows-${version}.${ext}"
+      "artifactName": "MIZAN-Windows-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -45,13 +45,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Kunim",
+      "shortcutName": "MIZAN",
       "installerIcon": "res/icon.ico",
       "uninstallerIcon": "res/icon.ico",
-      "artifactName": "Kunim-Setup-${version}.${ext}"
+      "artifactName": "MIZAN-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Kunim-Portable-${version}.${ext}"
+      "artifactName": "MIZAN-Portable-${version}.${ext}"
     },
     "electronLanguages": [
       "en-US",

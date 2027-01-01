@@ -1,4 +1,4 @@
-/* Kunim: doimiy ma'lumotlar (shaharlar, zikrlar, duolar, oy nomlari). */
+/* MIZAN: doimiy ma'lumotlar (shaharlar, zikrlar, duolar, oy nomlari). */
 (function (global) {
   'use strict';
 

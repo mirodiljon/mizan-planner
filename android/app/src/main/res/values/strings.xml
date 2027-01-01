@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kunim</string>
-    <string name="title_activity_main">Kunim</string>
+    <string name="app_name">MIZAN</string>
+    <string name="title_activity_main">MIZAN</string>
     <string name="package_name">uz.kunim.planner</string>
     <string name="custom_url_scheme">uz.kunim.planner</string>
 

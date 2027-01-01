@@ -3,6 +3,8 @@ const { app, BrowserWindow, Notification, Tray, Menu, ipcMain, nativeImage, clip
 const path = require('path');
 const fs = require('fs');
 
+// Eski "Kunim" nomidagi ma'lumotlar saqlanib qolishi uchun: eski papka bo'lsa, o'shani ishlatamiz
+try { const old = path.join(app.getPath('appData'), 'Kunim'); if (fs.existsSync(old)) app.setPath('userData', old); } catch (e) { /* */ }
 app.setAppUserModelId('uz.kunim.planner');
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
@@ -17,7 +19,7 @@ function showWin() { if (!win) createWindow(); win.show(); if (win.isMinimized()
 function createWindow() {
   win = new BrowserWindow({
     width: 1220, height: 840, minWidth: 380, minHeight: 600, show: false,
-    backgroundColor: '#3a0b31', title: 'Kunim', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true,
+    backgroundColor: '#3a0b31', title: 'MIZAN', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
   });
   win.removeMenu();
@@ -30,7 +32,7 @@ function createWindow() {
     e.preventDefault(); win.hide();
     const f = readFlags();
     if (!f.trayHint && Notification.isSupported()) {
-      new Notification({ title: 'Kunim ishlashda davom etadi', body: 'Namoz eslatmalari kelib turishi uchun ilova pastki panelda qoladi. To\u2018liq yopish: belgiga o\u2018ng tugma \u2192 Chiqish.', icon: path.join(__dirname, 'icon.png') }).show();
+      new Notification({ title: 'MIZAN ishlashda davom etadi', body: 'Namoz eslatmalari kelib turishi uchun ilova pastki panelda qoladi. To\u2018liq yopish: belgiga o\u2018ng tugma \u2192 Chiqish.', icon: path.join(__dirname, 'icon.png') }).show();
       f.trayHint = true; writeFlags(f);
     }
   });
@@ -40,8 +42,11 @@ function createWindow() {
 function ensureShortcut() {
   if (process.platform !== 'win32' || !app.isPackaged) return;
   try {
-    const lnk = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Kunim.lnk');
-    const opts = { target: process.execPath, appUserModelId: 'uz.kunim.planner', description: 'Kunim: reja, namoz, zikr', icon: process.execPath, iconIndex: 0 };
+    const dir = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+    const oldLnk = path.join(dir, 'Kunim.lnk');
+    if (fs.existsSync(oldLnk)) fs.unlinkSync(oldLnk);
+    const lnk = path.join(dir, 'MIZAN.lnk');
+    const opts = { target: process.execPath, appUserModelId: 'uz.kunim.planner', description: 'MIZAN: Faith. Life. Balance.', icon: process.execPath, iconIndex: 0 };
     shell.writeShortcutLink(lnk, fs.existsSync(lnk) ? 'replace' : 'create', opts);
   } catch (e) { /* */ }
 }
@@ -51,9 +56,9 @@ function createTray() {
   let img = nativeImage.createFromPath(icoPath);
   if (process.platform !== 'win32') img = img.resize({ width: 32, height: 32 });
   tray = new Tray(img);
-  tray.setToolTip('Kunim');
+  tray.setToolTip('MIZAN');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Kunim\u2019ni ochish', click: showWin },
+    { label: 'MIZAN\u2019ni ochish', click: showWin },
     { type: 'separator' },
     { label: 'Chiqish', click: () => { quitting = true; app.quit(); } }
   ]));

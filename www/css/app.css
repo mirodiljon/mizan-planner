@@ -135,6 +135,11 @@ svg { display: block; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
 .brand-mark { width: 34px; height: 34px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(255,120,180,.35); }
 .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.brand-name { letter-spacing: .14em; }
+.ob-hero { text-align: center; margin: 2px 0 18px; }
+.ob-ar { font-family: 'Amiri', 'Traditional Arabic', serif; font-size: 40px; line-height: 1.5; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ob-name { font-weight: 800; font-size: 26px; letter-spacing: .28em; margin-top: -4px; padding-left: .28em; }
+.ob-tag { font-size: 11px; font-weight: 700; letter-spacing: .32em; color: var(--muted); margin-top: 4px; padding-left: .32em; }
 
 /* ---------- typography ---------- */
 .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }

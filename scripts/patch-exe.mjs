@@ -10,7 +10,7 @@ const gid = groups.length ? groups[0].id : 1, lang = groups.length ? groups[0].l
 ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries, gid, lang, ico.icons.map(i => i.data));
 const vi = ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
 const L = { lang: 1033, codepage: 1200 };
-vi.setStringValues(L, { ProductName: 'Kunim', FileDescription: 'Kunim: reja, namoz, zikr', CompanyName: 'Kunim', InternalName: 'Kunim', OriginalFilename: 'Kunim.exe', LegalCopyright: '', ProductVersion: '1.0.0', FileVersion: '1.0.0' });
+vi.setStringValues(L, { ProductName: 'MIZAN', FileDescription: 'MIZAN: Faith. Life. Balance.', CompanyName: 'MIZAN', InternalName: 'MIZAN', OriginalFilename: 'MIZAN.exe', LegalCopyright: '', ProductVersion: '1.0.0', FileVersion: '1.0.0' });
 vi.setFileVersion(1, 0, 0, 0, 1033); vi.setProductVersion(1, 0, 0, 0, 1033);
 vi.outputToResourceEntries(res.entries);
 res.outputResource(exe);

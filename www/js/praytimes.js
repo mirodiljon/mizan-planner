@@ -1,4 +1,4 @@
-/* Kunim: namoz vaqtlari hisobi.
+/* MIZAN: namoz vaqtlari hisobi.
    Usul O'zbekiston rasmiy jadvaliga moslab tekshirildi (Toshkent, 2026-yil iyun va 2027-yil yanvar):
    tong va xufton 15.5 daraja, asr Hanafiy (soya 2 baravar), shom = quyosh botishi + 4 daqiqa. */
 (function (global) {

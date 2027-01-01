@@ -1,4 +1,4 @@
-# Kunim
+# MIZAN — Faith. Life. Balance.
 
 Musulmon talaba qiz uchun kundalik reja: namoz vaqtlari va eslatmalar, duo va zikr, dars jadvali, imtihonlar.
 

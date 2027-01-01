@@ -1,4 +1,4 @@
-/* Kunim: telefon va kompyuter imkoniyatlari (eslatma, tebranish, vidjet). Brauzerda ham ishlaydi. */
+/* MIZAN: telefon va kompyuter imkoniyatlari (eslatma, tebranish, vidjet). Brauzerda ham ishlaydi. */
 (function (g) {
   'use strict';
   var N = { kind: 'web' };
