@@ -16,21 +16,36 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Imzo kaliti kodda saqlanmaydi: GitHub'dagi MIZAN_KEYSTORE sirida turadi va yig'ishda
+    // vaqtincha faylga yoziladi (MIZAN_KEYSTORE_FILE). Sir qo'shilmaguncha eski sinov kaliti ishlatiladi.
+    def mizanKs = System.getenv("MIZAN_KEYSTORE_FILE")
+    def mizanPass = System.getenv("MIZAN_KEYSTORE_PASSWORD") ?: "mizan-imzo-2027"
     signingConfigs {
-        // Bir xil kalit: yangi APK eskisining ustiga o'rnatiladi, ma'lumotlar saqlanadi.
-        kunim {
-            storeFile file('kunim-debug.keystore')
-            storePassword 'kunimdebug'
-            keyAlias 'kunim'
-            keyPassword 'kunimdebug'
+        if (mizanKs) {
+            mizan {
+                storeFile file(mizanKs)
+                storeType "pkcs12"
+                storePassword mizanPass
+                keyAlias "mizan"
+                keyPassword mizanPass
+            }
+        }
+        if (file('kunim-debug.keystore').exists()) {
+            kunim {
+                storeFile file('kunim-debug.keystore')
+                storePassword 'kunimdebug'
+                keyAlias 'kunim'
+                keyPassword 'kunimdebug'
+            }
         }
     }
+    def chosenSigning = mizanKs ? signingConfigs.mizan : (file('kunim-debug.keystore').exists() ? signingConfigs.kunim : signingConfigs.debug)
     buildTypes {
         debug {
-            signingConfig signingConfigs.kunim
+            signingConfig chosenSigning
         }
         release {
-            signingConfig signingConfigs.kunim
+            signingConfig chosenSigning
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

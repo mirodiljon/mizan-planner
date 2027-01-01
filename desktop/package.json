@@ -3,7 +3,7 @@
   "productName": "MIZAN",
   "version": "1.0.0",
   "description": "MIZAN: Faith. Life. Balance. Kun rejasi, namoz vaqtlari, duo va zikr",
-  "author": "MIZAN",
+  "author": "Mirodil Qosimov",
   "main": "main.js",
   "private": true,
   "build": {
@@ -48,7 +48,8 @@
       "shortcutName": "MIZAN",
       "installerIcon": "res/icon.ico",
       "uninstallerIcon": "res/icon.ico",
-      "artifactName": "MIZAN-Setup-${version}.${ext}"
+      "artifactName": "MIZAN-Setup-${version}.${ext}",
+      "license": "res/ogohlantirish.txt"
     },
     "portable": {
       "artifactName": "MIZAN-Portable-${version}.${ext}"
@@ -56,7 +57,8 @@
     "electronLanguages": [
       "en-US",
       "ru"
-    ]
+    ],
+    "copyright": "© 2027 Mirodil Qosimov"
   },
   "devDependencies": {
     "electron": "^36.9.5",

@@ -13,7 +13,7 @@
       rem: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true, at: true, before: 10, tasks: true },
       pauseUntil: null, tasks: [], prayed: {}, water: {}, waterGoal: 8, quran: {}, quranGoal: 2,
       dz: { id: 'subhan', count: 0, date: '', seq: false, seqIdx: 0 }, dzTotal: {},
-      classes: {}, exams: [], duaShift: 0, hideNudge: '', autostart: false, sampleShown: false
+      classes: {}, exams: [], duaShift: 0, hideNudge: '', autostart: false, sampleShown: false, agreed: 0
     };
   }
   function load() {
@@ -60,6 +60,14 @@
   };
   function ic(n, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
   var LOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 3.8a8.2 8.2 0 1 0 5.7 13.9A6.6 6.6 0 0 1 14.5 3.8z" fill="#fff"/><path d="M18.2 4.4l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="#fff"/></svg>';
+  var AUTHOR = 'Mirodil Qosimov';
+  var TERMS = [
+    'MIZAN bepul ilova bo\u2018lib, \u201cqanday bo\u2018lsa, shundayligicha\u201d taqdim etiladi. U uchun hech qanday kafolat berilmaydi.',
+    'Namoz vaqtlari hisoblash yo\u2018li bilan chiqadi va mahalliy jadvaldan farq qilishi mumkin. Muhim holatlarda masjid yoki rasmiy taqvim bilan solishtiring.',
+    'Duo va zikr matnlari ma\u2019lumot uchun berilgan. Ularni ustoz yoki ishonchli manba bilan tekshirib oling.',
+    'Ilovadan foydalanishni boshlash orqali siz undan o\u2018z mas\u2019uliyatingiz ostida foydalanishga rozilik bildirasiz. Muallif ilovadan foydalanish natijasida yuzaga kelgan har qanday xato, kechikish yoki zarar uchun javobgar emas.'
+  ];
+  function termsHtml() { return '<div class="terms-body">' + TERMS.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '<p class="tiny">Muallif: ' + AUTHOR + '</p></div>'; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -504,7 +512,8 @@
       '<form class="row mt12 wrap" data-f="exam"><input class="inp" name="title" placeholder="Fan nomi" style="flex:2;min-width:140px"><input class="inp" type="date" name="date" style="flex:1;min-width:140px"><button class="btn sm">' + ic('plus', 'sm') + 'Qo\u2018shish</button></form></div>' +
       '<div class="card"><div class="card-t" style="margin-bottom:6px">' + ic('copy') + 'Ma\u2019lumotlar</div><div class="tiny" style="margin-bottom:12px">Hammasi faqat shu qurilmada saqlanadi. Boshqa qurilmaga o\u2018tkazish uchun nusxa olib, u yerda tiklang.</div>' +
       '<div class="row wrap"><button class="btn sm ghost" data-a="export">Nusxa olish</button><button class="btn sm ghost" data-a="import">Tiklash</button>' + (S.tasks.length ? '' : '<button class="btn sm ghost" data-a="sample">Namuna</button>') + '<button class="btn sm ghost" data-a="wipe" style="color:#ff7a95">Hammasini o\u2018chirish</button></div></div>' +
-      '<div class="tiny" style="text-align:center;padding:8px">MIZAN 1.0 \u00b7 Faith. Life. Balance. \u00b7 shrift: Manrope, Fraunces, Amiri (OFL)</div>' +
+      '<div class="card"><details class="terms"><summary>Ogohlantirish</summary>' + termsHtml() + '</details></div>' +
+      '<div class="tiny" style="text-align:center;padding:8px">MIZAN 1.0 \u00b7 Faith. Life. Balance.<br>Muallif: ' + AUTHOR + ' \u00b7 shrift: Manrope, Fraunces, Amiri (OFL)</div>' +
       '</div></div>';
   }
 
@@ -517,7 +526,11 @@
         '<h3>Assalomu alaykum!</h3><p class="sub" style="margin-top:-6px">MIZAN ibodat, o\u2018qish va kundalik hayotingizni muvozanatda tutishga yordam beradi: kun rejasi, namoz vaqtlari va zikr bir joyda. Ikki narsani kiritsangiz bo\u2018ldi.</p>' +
         '<div class="field"><label>ISMINGIZ</label><input class="inp" id="ob-name" placeholder="Masalan: Muslima" value="' + esc(S.name) + '"></div>' +
         '<div class="field"><label>SHAHRINGIZ</label><select class="inp" id="ob-city">' + D.CITIES.map(function (c, i) { return '<option value="' + i + '"' + (S.city && S.city.name === c.name ? ' selected' : (!S.city && c.name === 'Toshkent' ? ' selected' : '')) + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
+        '<details class="terms mt8"><summary>Ogohlantirish</summary>' + termsHtml() + '</details>' +
+        '<p class="tiny terms-note">\u201cBoshlash\u201d tugmasini bosib, ogohlantirish bilan tanishganingizni va ilovadan o\u2018z mas\u2019uliyatingiz ostida foydalanishga rozi ekaningizni bildirasiz.</p>' +
         '<button class="btn grad block mt8" data-a="obsave">Boshlash</button>';
+    } else if (s.type === 'terms') {
+      inner = '<h3>Ogohlantirish</h3>' + termsHtml() + '<button class="btn grad block mt8" data-a="termsok">Roziman</button>';
     } else if (s.type === 'city') {
       inner = '<h3>Shaharni tanlang</h3><div class="chips wrap" style="flex-wrap:wrap">' + D.CITIES.map(function (c, i) { return '<button class="chip' + (S.city && S.city.name === c.name ? ' on' : '') + '" data-a="cityset" data-v="' + i + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
         '<details class="mt16"><summary class="tiny" style="cursor:pointer;font-weight:700">Ro\u2018yxatda yo\u2018q joy (koordinata bilan)</summary><div class="row mt12 wrap"><input class="inp" id="cc-name" placeholder="Nomi" style="flex:2;min-width:120px"><input class="inp" id="cc-lat" placeholder="Kenglik, 40.78" inputmode="decimal" style="flex:1;min-width:110px"><input class="inp" id="cc-lng" placeholder="Uzunlik, 72.34" inputmode="decimal" style="flex:1;min-width:110px"></div><button class="btn sm mt12" data-a="citycustom">Saqlash</button></details>';
@@ -609,7 +622,7 @@
         S.city = { name: nm, lat: la, lng: lo, tz: 5 }; tCache = {}; UI.sheet = null; save(); syncReminders(); break;
       }
       case 'obsave': {
-        S.name = (document.getElementById('ob-name').value || '').trim();
+        S.name = (document.getElementById('ob-name').value || '').trim(); S.agreed = Date.now();
         S.city = D.CITIES[+document.getElementById('ob-city').value]; tCache = {};
         UI.sheet = null; save();
         N.requestPermission().then(function () { syncReminders(); });
@@ -684,7 +697,8 @@
       case 'wipedo': S = defaults(); save(); syncReminders(); UI.sheet = { type: 'onboard' }; UI.view = 'today'; break;
       case 'sample': sample(); toast('Namuna qo\u2018shildi. Xohlagan vaqtda o\u2018chirasiz'); break;
       case 'close': UI.sheet = null; break;
-      case 'scrim': if (el === event_target) { UI.sheet = null; } else return; break;
+      case 'termsok': S.agreed = Date.now(); UI.sheet = null; save(); break;
+      case 'scrim': if (el === event_target && UI.sheet && UI.sheet.type !== 'onboard' && UI.sheet.type !== 'terms') { UI.sheet = null; } else return; break;
       default: return;
     }
     rerender();
@@ -760,6 +774,7 @@
   function start() {
     N.setup();
     if (!S.city || !localStorage.getItem(KEY)) UI.sheet = { type: 'onboard' };
+    else if (!S.agreed) UI.sheet = { type: 'terms' };
     UI.lastDay = ymd(new Date());
     render();
     if (S.city) syncReminders();
@@ -768,7 +783,7 @@
     function openFromWidget() {
       N.takeLaunchView().then(function (v) {
         if ((v !== 'namoz' && v !== 'duo') || !S.city) return;
-        if (UI.sheet && UI.sheet.type !== 'onboard') UI.sheet = null;
+        if (UI.sheet && UI.sheet.type !== 'onboard' && UI.sheet.type !== 'terms') UI.sheet = null;
         UI.view = v; if (v === 'duo') UI.duoTab = 'duo';
         render(); window.scrollTo(0, 0);
       });
@@ -776,7 +791,7 @@
     openFromWidget();
     window.addEventListener('kunim-launch', openFromWidget);
     N.onBack(function () {
-      if (UI.sheet) { if (UI.sheet.type === 'onboard' && !S.city) return false; UI.sheet = null; rerender(); return true; }
+      if (UI.sheet) { if ((UI.sheet.type === 'onboard' && !S.city) || UI.sheet.type === 'terms') return false; UI.sheet = null; rerender(); return true; }
       if (UI.view !== 'today') { UI.view = 'today'; render(); window.scrollTo(0, 0); return true; }
       return false;
     });

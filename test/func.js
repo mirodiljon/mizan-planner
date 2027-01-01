@@ -2,7 +2,7 @@ const { app, BrowserWindow } = require('electron');
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ width: 390, height: 844, show: true });
   await w.loadFile('/home/user/kunim/www/index.html');
-  await w.webContents.executeJavaScript('localStorage.clear();localStorage.setItem("kunim.v1", JSON.stringify({v:1,name:"Muslima",city:{name:"Toshkent",lat:41.2995,lng:69.2401,tz:5},theme:"gul"}));1');
+  await w.webContents.executeJavaScript('localStorage.clear();localStorage.setItem("kunim.v1", JSON.stringify({v:1,name:"Muslima",city:{name:"Toshkent",lat:41.2995,lng:69.2401,tz:5},theme:"gul",agreed:1}));1');
   await new Promise(r => { w.webContents.once('did-finish-load', r); w.webContents.reload(); });
   await new Promise(r => setTimeout(r, 500));
   const out = await w.webContents.executeJavaScript(`new Promise(function(done){

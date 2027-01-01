@@ -34,13 +34,26 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+      - name: Signing key
+        env:
+          MIZAN_KEYSTORE: ${{ secrets.MIZAN_KEYSTORE }}
+        run: |
+          if [ -n "$MIZAN_KEYSTORE" ]; then
+            printf '%s' "$MIZAN_KEYSTORE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/mizan.p12"
+            echo "MIZAN_KEYSTORE_FILE=$RUNNER_TEMP/mizan.p12" >> "$GITHUB_ENV"
+            echo "MIZAN imzo kaliti ishlatiladi"
+          else
+            echo "::warning::MIZAN_KEYSTORE siri qo'shilmagan, eski sinov kaliti ishlatiladi"
+          fi
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
       - name: Name the file
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk MIZAN.apk
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk MIZAN.apk
+          rm -f "$RUNNER_TEMP/mizan.p12"
       - uses: actions/upload-artifact@v4
         with:
           name: android

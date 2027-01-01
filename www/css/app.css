@@ -367,3 +367,13 @@ select.inp option { color: #222; }
 .grid.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .grid.stats .card { padding: 14px; }
 .grid.stats .big { font-size: 30px; }
+
+/* ogohlantirish */
+details.terms summary { cursor: pointer; font-weight: 700; font-size: 13px; list-style: none; display: flex; align-items: center; gap: 6px; }
+details.terms summary::-webkit-details-marker { display: none; }
+details.terms summary::before { content: '\25B8'; color: var(--muted); transition: transform .2s; }
+details.terms[open] summary::before { transform: rotate(90deg); }
+.terms-body p { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 10px 0 0; }
+.terms-body p.tiny { font-size: 12px; font-weight: 700; }
+.sheet .terms-body { max-height: 46vh; overflow: auto; }
+.terms-note { margin: 10px 2px 0; line-height: 1.5; }
