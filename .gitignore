@@ -6,3 +6,9 @@ shots/
 webpage/
 *.log
 .DS_Store
+
+# imzo kalitlari hech qachon repoga tushmasin
+*.p12
+*.jks
+*.keystore
+mizan-imzo-kaliti*

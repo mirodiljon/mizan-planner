@@ -43,7 +43,8 @@ jobs:
             echo "MIZAN_KEYSTORE_FILE=$RUNNER_TEMP/mizan.p12" >> "$GITHUB_ENV"
             echo "MIZAN imzo kaliti ishlatiladi"
           else
-            echo "::warning::MIZAN_KEYSTORE siri qo'shilmagan, eski sinov kaliti ishlatiladi"
+            echo "::error::MIZAN_KEYSTORE siri topilmadi. Settings > Secrets and variables > Actions ichiga qo'shing."
+            exit 1
           fi
       - name: Build APK
         working-directory: android
