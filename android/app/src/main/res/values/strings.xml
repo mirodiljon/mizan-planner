@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kunim</string>
+    <string name="title_activity_main">Kunim</string>
+    <string name="package_name">uz.kunim.planner</string>
+    <string name="custom_url_scheme">uz.kunim.planner</string>
+
+    <string name="w_namoz_name">Namoz vaqtlari</string>
+    <string name="w_namoz_desc">Keyingi namoz, qolgan vaqt va kunning besh vaqti</string>
+    <string name="w_duo_name">Duo va zikr</string>
+    <string name="w_duo_desc">Kun duosi va tasbeh hisoblagichi</string>
+    <string name="w_next">KEYINGI NAMOZ</string>
+    <string name="w_sample_name">Asr</string>
+    <string name="w_sample_time">15:43</string>
+    <string name="w_dua">Kun duosi</string>
+    <string name="w_dua_sample">Robbim, ilmimni ziyoda qil.</string>
+    <string name="w_total_sample">Bugun: 0</string>
+    <string name="w_reset">Hisobni nolga qaytarish</string>
+    <string name="w_next_dhikr">Keyingi zikr</string>
+    <string name="w_tap">Tasbeh: bir marta sanash</string>
+</resources>

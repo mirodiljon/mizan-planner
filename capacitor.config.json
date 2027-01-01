@@ -1,0 +1,15 @@
+{
+  "appId": "uz.kunim.planner",
+  "appName": "Kunim",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#3a0b31",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_kunim",
+      "iconColor": "#E2479F"
+    }
+  }
+}

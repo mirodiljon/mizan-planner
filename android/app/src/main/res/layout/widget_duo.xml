@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/wbg_gul"
+    android:orientation="vertical"
+    android:paddingLeft="14dp"
+    android:paddingTop="12dp"
+    android:paddingRight="12dp"
+    android:paddingBottom="12dp">
+
+    <LinearLayout
+        android:id="@+id/dua_box"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp">
+
+        <TextView
+            android:id="@+id/dua_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/w_dua"
+            android:textColor="#C2FFFFFF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/dua_ar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:gravity="right"
+            android:maxLines="1"
+            android:text="رَبِّ زِدْنِي عِلْمًا"
+            android:textColor="#FFFFFFFF"
+            android:textDirection="rtl"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/dua_uz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/w_dua_sample"
+            android:textColor="#C2FFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/z_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/wchip_dark"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingLeft="14dp"
+        android:paddingTop="4dp"
+        android:paddingRight="4dp"
+        android:paddingBottom="4dp">
+
+        <LinearLayout
+            android:id="@+id/z_info"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/z_tr"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:singleLine="true"
+                android:text="Subhanalloh"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/z_ar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="سُبْحَانَ ٱللَّٰهِ"
+                android:textColor="#C2FFFFFF"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="2dp"
+            android:gravity="right"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/z_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:singleLine="true"
+                android:text="0/33"
+                android:textColor="#FFFFC6E3"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/z_total"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="@string/w_total_sample"
+                android:textColor="#C2FFFFFF"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/z_reset"
+            android:layout_width="34dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/w_reset"
+            android:padding="8dp"
+            android:src="@drawable/wic_reset" />
+
+        <ImageView
+            android:id="@+id/z_next"
+            android:layout_width="34dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/w_next_dhikr"
+            android:padding="7dp"
+            android:src="@drawable/wic_next" />
+
+        <TextView
+            android:id="@+id/z_tap"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/wtap_light"
+            android:contentDescription="@string/w_tap"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="+"
+            android:textColor="#FF5B0F4B"
+            android:textSize="26sp" />
+    </LinearLayout>
+</LinearLayout>

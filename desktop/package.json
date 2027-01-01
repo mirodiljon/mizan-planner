@@ -1,0 +1,58 @@
+{
+  "name": "kunim",
+  "productName": "Kunim",
+  "version": "1.0.0",
+  "description": "Kunim: kun rejasi, namoz vaqtlari, duo va zikr",
+  "author": "Kunim",
+  "main": "main.js",
+  "private": true,
+  "build": {
+    "appId": "uz.kunim.planner",
+    "productName": "Kunim",
+    "directories": {
+      "output": "dist",
+      "buildResources": "res"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      "icon.ico",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "res/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kunim",
+      "installerIcon": "res/icon.ico",
+      "uninstallerIcon": "res/icon.ico",
+      "artifactName": "Kunim-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Kunim-Portable-${version}.${ext}"
+    },
+    "electronLanguages": [
+      "en-US",
+      "ru"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^36.9.5",
+    "electron-builder": "^26.18.0"
+  }
+}
