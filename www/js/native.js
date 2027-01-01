@@ -127,5 +127,41 @@
     return Promise.resolve(false);
   };
 
+  /* Tashqi havolani ochish: faqat MIZAN'ning GitHub sahifasi */
+  var OK_URL = /^https:\/\/github\.com\/mirodiljon\/mizan-planner\//;
+  N.openUrl = function (url) {
+    if (typeof url !== 'string' || !OK_URL.test(url)) return false;
+    if (N.kind === 'electron' && g.kunimNative.openExternal) { g.kunimNative.openExternal(url); return true; }
+    if (N.kind === 'android') { g.location.href = url; return true; }
+    g.open(url, '_blank', 'noopener');
+    return true;
+  };
+  /* Tizim nomi: "Android 14", "Windows 11" va hokazo (statistika uchun) */
+  N.sysinfo = function () {
+    if (N.kind === 'electron' && g.kunimNative.sysinfo) return safe(g.kunimNative.sysinfo()).then(function (r) { return typeof r === 'string' ? r.slice(0, 40) : 'Windows'; });
+    var ua = (g.navigator && g.navigator.userAgent) || '';
+    var m = ua.match(/Android (\d+)/);
+    if (m) return Promise.resolve('Android ' + m[1]);
+    if (/Windows/.test(ua)) return Promise.resolve('Windows');
+    if (/Mac OS X/.test(ua)) return Promise.resolve('macOS');
+    if (/iPhone|iPad/.test(ua)) return Promise.resolve('iOS');
+    if (/Linux/.test(ua)) return Promise.resolve('Linux');
+    return Promise.resolve('Boshqa');
+  };
+  /* Kompyuterda diqqat rejimi uchun to'liq ekran */
+  N.fullscreen = function (on) {
+    if (N.kind === 'electron' && g.kunimNative.fullscreen) { g.kunimNative.fullscreen(!!on); return; }
+    try {
+      var d = g.document;
+      if (on && d.documentElement.requestFullscreen && !d.fullscreenElement) d.documentElement.requestFullscreen().catch(function () {});
+      if (!on && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(function () {});
+    } catch (e) { /* */ }
+  };
+  /* Darhol bildirishnoma (kompyuterda yangi versiya xabari uchun) */
+  N.notifyNow = function (title, body) {
+    if (N.kind === 'electron' && g.kunimNative.notify) { g.kunimNative.notify(String(title), String(body)); return; }
+    if (N.kind === 'android' && LN) { safe(LN.schedule({ notifications: [{ id: 500001, title: title, body: body, channelId: 'reja', smallIcon: 'ic_stat_kunim' }] })); return; }
+  };
+
   g.KunimNative = N;
 })(window);

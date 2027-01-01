@@ -13,12 +13,22 @@
       rem: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true, at: true, before: 10, tasks: true },
       pauseUntil: null, tasks: [], prayed: {}, water: {}, waterGoal: 8, quran: {}, quranGoal: 2,
       dz: { id: 'subhan', count: 0, date: '', seq: false, seqIdx: 0 }, dzTotal: {},
-      classes: {}, exams: [], duaShift: 0, hideNudge: '', autostart: false, sampleShown: false, agreed: 0
+      classes: {}, exams: [], duaShift: 0, hideNudge: '', autostart: false, sampleShown: false, agreed: 0, termsV: 0,
+      tm: { fm: 25, bm: 5, subj: '', pray: true, mute: true, sound: true, run: null }, tmLog: {},
+      stat: { id: '', last: '', off: false },
+      upd: { on: true, at: 0, v: '', apk: '', exe: '', page: '', told: '', hideV: '', hideUntil: 0 }
     };
   }
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return Object.assign(defaults(), s); } catch (e) { /* */ }
+    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return fill(s); } catch (e) { /* */ }
     return null;
+  }
+  // eski saqlangan holatga yangi sozlamalarni qo'shish
+  function fill(o) {
+    var d = defaults(), r = Object.assign(d, o);
+    ['tm', 'stat', 'upd'].forEach(function (k) { r[k] = Object.assign(defaults()[k], o[k] && typeof o[k] === 'object' ? o[k] : {}); });
+    if (!r.tmLog || typeof r.tmLog !== 'object') r.tmLog = {};
+    return r;
   }
   var S = load() || defaults();
   var backupTimer = null;
@@ -28,7 +38,7 @@
     backupTimer = setTimeout(function () { N.setPref('kunim.backup', JSON.stringify(S)); }, 1500);
   }
 
-  var UI = { view: 'today', weekSel: null, duoTab: 'zikr', duoCat: 'Hammasi', clsDay: 1, sheet: null, banner: null, shown: {} };
+  var UI = { view: 'today', weekSel: null, duoTab: 'zikr', duoCat: 'Hammasi', clsDay: 1, sheet: null, banner: null, shown: {}, focus: false };
 
   /* ---------------- yordamchilar ---------------- */
   var I = {
@@ -56,7 +66,12 @@
     sunrise: '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v4M5.5 11.5l1.4 1.4M18.5 11.5l-1.4 1.4M9.5 8l2.5-2.5L14.5 8"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-    pause: '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>'
+    pause: '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6M18.6 6.9l1.4-1.4"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
+    focus: '<circle cx="12" cy="12" r="3"/><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/>',
+    download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>'
   };
   function ic(n, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
   var LOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 3.8a8.2 8.2 0 1 0 5.7 13.9A6.6 6.6 0 0 1 14.5 3.8z" fill="#fff"/><path d="M18.2 4.4l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="#fff"/></svg>';
@@ -65,8 +80,10 @@
     'MIZAN bepul ilova bo\u2018lib, \u201cqanday bo\u2018lsa, shundayligicha\u201d taqdim etiladi. U uchun hech qanday kafolat berilmaydi.',
     'Namoz vaqtlari hisoblash yo\u2018li bilan chiqadi va mahalliy jadvaldan farq qilishi mumkin. Muhim holatlarda masjid yoki rasmiy taqvim bilan solishtiring.',
     'Duo va zikr matnlari ma\u2019lumot uchun berilgan. Ularni ustoz yoki ishonchli manba bilan tekshirib oling.',
+    'Internet: MIZAN vaqti-vaqti bilan GitHub\u2019dagi sahifasidan yangi versiya chiqqan-chiqmaganini tekshiradi. Foydalanuvchilar sonini bilish uchun esa kuniga bir marta anonim belgi yuboradi: tasodifiy raqam, ilova versiyasi, tizim nomi (masalan, Android 14) va vaqt mintaqasi. Ismingiz, rejalaringiz, shahringiz va boshqa ma\u2019lumotlaringiz hech qayerga yuborilmaydi. Ikkalasini ham \u201cMen\u201d bo\u2018limida o\u2018chirib qo\u2018yishingiz mumkin.',
     'Ilovadan foydalanishni boshlash orqali siz undan o\u2018z mas\u2019uliyatingiz ostida foydalanishga rozilik bildirasiz. Muallif ilovadan foydalanish natijasida yuzaga kelgan har qanday xato, kechikish yoki zarar uchun javobgar emas.'
   ];
+  var TERMS_V = 2;
   function termsHtml() { return '<div class="terms-body">' + TERMS.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '<p class="tiny">Muallif: ' + AUTHOR + '</p></div>'; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -121,6 +138,196 @@
   function prayedOf(dateStr) { return S.prayed[dateStr] || {}; }
   function prayedCount(dateStr) { var p = prayedOf(dateStr); return FARD.filter(function (k) { return p[k]; }).length; }
 
+  /* ---------------- versiya, yangilanish va anonim sanash ---------------- */
+  var VER = String(window.MIZAN_VERSION || '1.0.0');
+  var REL_PAGE = 'https://github.com/mirodiljon/mizan-planner/releases/latest';
+  var REL_API = 'https://api.github.com/repos/mirodiljon/mizan-planner/releases/latest';
+  var DL_OK = /^https:\/\/github\.com\/mirodiljon\/mizan-planner\/releases\/download\/[A-Za-z0-9._\/-]+$/;
+  var PAGE_OK = /^https:\/\/github\.com\/mirodiljon\/mizan-planner\/releases\/tag\/[A-Za-z0-9._-]+$/;
+  var SB_RPC = 'https://xszarukpstjaubcseudd.supabase.co/rest/v1/rpc/mizan_ping';
+  // Ochiq (public) kalit: faqat anonim belgi qo'sha oladi, bazadagi hech narsani o'qiy olmaydi.
+  var SB_KEY = 'sb_publishable_T6VtkX9IxAmOa4DENQoOTA_a7yVknfD';
+  function vparts(v) { return String(v || '').replace(/^v/i, '').split('.').map(function (x) { return parseInt(x, 10) || 0; }); }
+  function newer(a, b) { a = vparts(a); b = vparts(b); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; }
+  function hasUpdate() {
+    var u = S.upd;
+    if (!u.on || !u.v || !newer(u.v, VER)) return false;
+    if (N.kind === 'android' && !u.apk) return false; // Android uchun APK fayli bo'lmasa xabar bermaymiz
+    return true;
+  }
+  function updUrl() { return (N.kind === 'android' ? S.upd.apk : N.kind === 'electron' ? S.upd.exe : '') || S.upd.page || REL_PAGE; }
+  var updBusy = false;
+  function checkUpdate(force) {
+    if (updBusy || !window.fetch || (!force && (!S.upd.on || Date.now() - (S.upd.at || 0) < 6 * 3600000))) return Promise.resolve(null);
+    updBusy = true;
+    var before = hasUpdate() + '|' + S.upd.v;
+    return fetch(REL_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      S.upd.at = Date.now();
+      if (j && !j.draft && !j.prerelease && /^v?\d+\.\d+\.\d+$/.test(String(j.tag_name || ''))) {
+        var apk = '', exe = '';
+        (j.assets || []).forEach(function (a) {
+          var u = String(a.browser_download_url || ''), n = String(a.name || '');
+          if (!DL_OK.test(u)) return;
+          if (!apk && /\.apk$/i.test(n)) apk = u;
+          if (!exe && /\.exe$/i.test(n)) exe = u;
+        });
+        S.upd.v = String(j.tag_name).replace(/^v/i, ''); S.upd.apk = apk; S.upd.exe = exe;
+        S.upd.page = PAGE_OK.test(String(j.html_url || '')) ? j.html_url : REL_PAGE;
+      }
+      save();
+      if (hasUpdate() && S.upd.told !== S.upd.v) {
+        S.upd.told = S.upd.v; save();
+        if (N.kind === 'electron') N.notifyNow('MIZAN ' + S.upd.v + ' chiqdi', 'Yangi versiyani yuklab olish uchun MIZAN\u2019ni oching');
+        banner('Yangi versiya: MIZAN ' + S.upd.v, 'Bugun sahifasidan yuklab olishingiz mumkin');
+      }
+      return !!j;
+    }).catch(function () { return false; }).then(function (ok) {
+      updBusy = false;
+      if (force || before !== hasUpdate() + '|' + S.upd.v) rerender();
+      return ok;
+    });
+  }
+  function newId() {
+    try { if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID(); } catch (e) { /* */ }
+    var b = new Uint8Array(16), i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b); else for (i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  var pingBusy = false;
+  function ping() {
+    var td = ymd(new Date());
+    if (pingBusy || S.stat.off || !S.agreed || (S.termsV || 0) < TERMS_V || S.stat.last === td || !window.fetch) return;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(S.stat.id || '')) { S.stat.id = newId(); save(); }
+    pingBusy = true;
+    N.sysinfo().then(function (os) {
+      var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* */ }
+      return fetch(SB_RPC, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_id: S.stat.id, p_version: VER, p_platform: N.kind === 'electron' ? 'windows' : N.kind, p_os: os || '', p_tz: tz }) });
+    }).then(function (r) { if (r && r.ok) { S.stat.last = td; save(); } }).catch(function () { /* */ }).then(function () { pingBusy = false; });
+  }
+
+  /* ---------------- o'qish taymeri ---------------- */
+  var tmAudio = null, wakeLock = null;
+  function mmss(ms) { var t = Math.ceil(Math.max(0, ms) / 1000), m = Math.floor(t / 60), x = t % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  function tmLeft() { var r = S.tm.run; if (!r) return S.tm.fm * 60000; return r.end ? Math.max(0, r.end - Date.now()) : r.left; }
+  function tmDur() { var r = S.tm.run; return r ? r.dur : S.tm.fm * 60000; }
+  function tmPct() { var d = tmDur(); return d ? Math.min(100, Math.max(0, (1 - tmLeft() / d) * 100)) : 0; }
+  function tmFresh() { var r = S.tm.run; return r && r.phase === 'f' && !r.end && r.left === r.dur; }
+  function tmPrayAt(from) { if (!S.tm.pray || !S.city) return null; var np = nextPrayer(new Date(from)); return np ? np.at.getTime() : null; }
+  function addStudy(ms) { if (!(ms > 0)) return; var td = ymd(new Date()); S.tmLog[td] = (S.tmLog[td] || 0) + Math.round(ms / 1000); }
+  function studyMin(day) { return Math.round((S.tmLog[day] || 0) / 60); }
+  function tmPhaseText() {
+    var r = S.tm.run;
+    if (!r) return 'Boshlashga tayyor';
+    if (r.phase === 'b') return r.end ? 'Dam olish' : 'Dam olish to\u2018xtatildi';
+    if (r.end) return 'O\u2018qish vaqti';
+    if (r.why === 'pray') return 'Namoz vaqti, taymer to\u2018xtatildi';
+    if (tmFresh()) return r.n ? 'Keyingi bo\u2018limga tayyor' : 'Boshlashga tayyor';
+    return 'To\u2018xtatildi';
+  }
+  function primeAudio() {
+    try { var AC = window.AudioContext || window.webkitAudioContext; if (AC && !tmAudio) tmAudio = new AC(); if (tmAudio && tmAudio.state === 'suspended') tmAudio.resume(); } catch (e) { /* */ }
+  }
+  function chime() {
+    N.vibrate(400);
+    if (!S.tm.sound || !tmAudio) return;
+    try {
+      var t0 = tmAudio.currentTime + 0.05;
+      [659.3, 880, 1318.5].forEach(function (f, i) {
+        var o = tmAudio.createOscillator(), g = tmAudio.createGain(), t = t0 + i * 0.22;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        o.connect(g); g.connect(tmAudio.destination); o.start(t); o.stop(t + 1);
+      });
+    } catch (e) { /* */ }
+  }
+  function tmStart() {
+    var now = Date.now(), r = S.tm.run;
+    if (r && r.end) return;
+    if (r) { r.end = now + r.left; r.left = null; r.why = ''; r.since = now; r.np = r.phase === 'f' ? tmPrayAt(now) : null; }
+    else S.tm.run = { phase: 'f', end: now + S.tm.fm * 60000, left: null, dur: S.tm.fm * 60000, n: 0, subj: S.tm.subj || '', since: now, np: tmPrayAt(now), why: '' };
+    save(); syncReminders();
+  }
+  function tmPause(at, why) {
+    var r = S.tm.run; if (!r || !r.end) return;
+    at = Math.min(at || Date.now(), r.end);
+    if (r.phase === 'f') addStudy(at - r.since);
+    r.left = Math.max(1000, r.end - at); r.end = null; r.np = null; r.why = why || '';
+    save(); syncReminders();
+  }
+  function tmStop() {
+    var r = S.tm.run; if (!r) return;
+    if (r.end && r.phase === 'f') addStudy(Math.min(Date.now(), r.end) - r.since);
+    S.tm.run = null; save(); syncReminders();
+  }
+  function tmPlus5() {
+    var r = S.tm.run; if (!r) return;
+    if (r.end) r.end += 300000; else r.left += 300000;
+    r.dur += 300000; save(); syncReminders();
+  }
+  // o'qishdan keyin dam olish o'zi boshlanadi; dam olishdan keyin keyingi bo'lim tugmani kutadi
+  function tmNext(at) {
+    var r = S.tm.run;
+    if (r.phase === 'f') {
+      r.n++; r.phase = 'b'; r.dur = S.tm.bm * 60000; r.end = at + r.dur; r.left = null; r.np = null; r.why = ''; r.since = at;
+      if (r.end > Date.now()) return;
+    }
+    r.phase = 'f'; r.dur = S.tm.fm * 60000; r.end = null; r.left = r.dur; r.np = null; r.why = '';
+  }
+  function tmSkip() {
+    var r = S.tm.run; if (!r) return;
+    var now = Date.now();
+    if (r.phase === 'f' && r.end) addStudy(now - r.since);
+    tmNext(now); save(); syncReminders();
+  }
+  function tmStep() {
+    var r = S.tm.run; if (!r || !r.end) return false;
+    var now = Date.now();
+    if (r.phase === 'f' && r.np && r.np < r.end && now >= r.np) {
+      var k = nextPrayer(new Date(r.np - 1000));
+      tmPause(r.np, 'pray'); chime();
+      toast((k ? PNAME[k.key] : 'Namoz') + ' vaqti kirdi. Taymer to\u2018xtatildi');
+      return true;
+    }
+    if (now < r.end) return false;
+    var wasF = r.phase === 'f', mins = Math.round(r.dur / 60000);
+    if (wasF) addStudy(r.end - r.since);
+    tmNext(r.end); save(); syncReminders(); chime();
+    if (wasF && S.tm.run.phase === 'b') banner('Barakalla, ' + mins + ' daqiqa o\u2018qidingiz', 'Endi ' + S.tm.bm + ' daqiqa dam oling');
+    else banner('Dam olish tugadi', 'Tayyor bo\u2018lsangiz, keyingi bo\u2018limni boshlang');
+    return true;
+  }
+  function tmPaint() {
+    var t = mmss(tmLeft()), p = tmPct().toFixed(2);
+    root.querySelectorAll('[data-tm="t"]').forEach(function (e) { if (e.textContent !== t) e.textContent = t; });
+    root.querySelectorAll('[data-tm="ring"]').forEach(function (e) { e.style.setProperty('--p', p); });
+  }
+  function tmLoop() {
+    if (tmStep()) { rerender(); return; }
+    if (S.tm.run && S.tm.run.end) tmPaint();
+  }
+  function lockScreen(on) {
+    try {
+      if (on && navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; l.addEventListener('release', function () { wakeLock = null; }); }).catch(function () { /* */ });
+      if (!on && wakeLock) { wakeLock.release(); wakeLock = null; }
+    } catch (e) { /* */ }
+  }
+  function focusOn() { UI.focus = true; N.fullscreen(true); lockScreen(true); }
+  function focusOff() { UI.focus = false; N.fullscreen(false); lockScreen(false); }
+  function studySubjects() {
+    var seen = {}, out = [];
+    Object.keys(S.classes).forEach(function (d) { (S.classes[d] || []).forEach(function (c) { var n = String(c.s || '').trim(); if (n && !seen[n.toLowerCase()] && out.length < 10) { seen[n.toLowerCase()] = 1; out.push(n); } }); });
+    return out.length ? out : ['Matematika', 'Ona tili', 'Ingliz tili', 'Fizika', 'Kimyo', 'Biologiya', 'Tarix'];
+  }
+  function studyDua() {
+    var list = D.DUAS.filter(function (x) { return x.cat === 'O\u2018qish'; });
+    if (!list.length) return null;
+    var r = S.tm.run, i = (r ? r.n : 0) + today0().getDate();
+    return list[i % list.length];
+  }
+
   /* ---------------- eslatmalar ---------------- */
   var schedTimer = null;
   function buildReminders() {
@@ -141,14 +348,22 @@
         });
       }
     }
+    var tr = S.tm.run, quietTill = S.tm.mute && tr && tr.phase === 'f' && tr.end ? tr.end : 0;
     if (S.rem.tasks) {
       var n = 0;
       S.tasks.forEach(function (tk) {
         if (tk.done || !tk.time || n > 60) return;
         var at = parseYmd(tk.date); var hmv = tk.time.split(':');
         at.setHours(+hmv[0], +hmv[1], 0, 0);
+        if (quietTill && at.getTime() <= quietTill) return; // diqqat paytida reja eslatmalari jim
         if (at > now && at - now < 14 * 864e5) { list.push({ id: 300000 + n, at: at, title: tk.title, body: 'Rejadagi ish \u00b7 ' + tk.time, channel: 'reja', kind: 'task' }); n++; }
       });
+    }
+    if (tr && tr.end && tr.end > now.getTime() && !(tr.phase === 'f' && tr.np && tr.np < tr.end)) {
+      if (tr.phase === 'f') {
+        list.push({ id: 400001, at: new Date(tr.end), title: 'O\u2018qish bo\u2018limi tugadi', body: 'Barakalla! Endi ' + S.tm.bm + ' daqiqa dam oling', channel: 'reja', kind: 'timer' });
+        list.push({ id: 400002, at: new Date(tr.end + S.tm.bm * 60000), title: 'Dam olish tugadi', body: 'Tayyor bo\u2018lsangiz, keyingi bo\u2018limni boshlang', channel: 'reja', kind: 'timer' });
+      } else list.push({ id: 400002, at: new Date(tr.end), title: 'Dam olish tugadi', body: 'Tayyor bo\u2018lsangiz, keyingi bo\u2018limni boshlang', channel: 'reja', kind: 'timer' });
     }
     return list;
   }
@@ -212,7 +427,7 @@
   function brand() {
     return '<div class="brand"><div class="brand-mark">' + LOGO + '</div><div><span class="brand-name">MIZAN</span><small>Faith \u00b7 Life \u00b7 Balance</small></div></div>';
   }
-  var NAV = [['today', 'Bugun', 'sun'], ['week', 'Hafta', 'cal'], ['namoz', 'Namoz', 'crescent'], ['duo', 'Zikr', 'beads'], ['men', 'Men', 'user']];
+  var NAV = [['today', 'Bugun', 'sun'], ['week', 'Hafta', 'cal'], ['namoz', 'Namoz', 'crescent'], ['duo', 'Zikr', 'beads'], ['taymer', 'Taymer', 'timer'], ['men', 'Men', 'user']];
 
   function shell(inner) {
     var side = '<aside class="side">' + brand() + NAV.map(function (n) {
@@ -389,10 +604,79 @@
         (S.tasks.length ? '' : '<button class="btn sm ghost mt16" data-a="sample">Namuna bilan ko\u2018rish</button>') + '</div>';
     }
     plan += '<div class="mt12">' + timeline(td, true) + '</div>';
-    return topBar(eyebrow, title, cityChip()) +
+    return topBar(eyebrow, title, cityChip()) + updCard() +
       '<div class="grid two mt16" style="align-items:start"><div class="stack">' + heroCard() + specialCards() + '</div><div class="stack">' + composer(td) + tasbehCard() + '</div></div>' +
       plan +
-      '<h2 class="sec">Vidjetlar</h2><div class="grid auto">' + duaCard() + quranCard() + waterCard() + classesCard() + examCard() + medalsCard() + '</div>';
+      '<h2 class="sec">Vidjetlar</h2><div class="grid auto">' + duaCard() + timerCard() + quranCard() + waterCard() + classesCard() + examCard() + medalsCard() + '</div>';
+  }
+
+  /* --- Yangi versiya kartasi --- */
+  function updCard() {
+    if (!hasUpdate() || (S.upd.hideV === S.upd.v && Date.now() < (S.upd.hideUntil || 0))) return '';
+    return '<div class="card upd-card mt16"><div class="card-h"><div class="card-t">' + ic('download') + 'Yangi versiya: MIZAN ' + esc(S.upd.v) + '</div><span class="tiny">Sizda ' + esc(VER) + '</span></div>' +
+      '<div class="sub">' + (N.kind === 'android' ? 'Faylni yuklab oling va oching, ilova yangilanadi. Rejalaringiz va sozlamalaringiz joyida qoladi.' : N.kind === 'electron' ? 'O\u2018rnatuvchini yuklab oling va ishga tushiring. Rejalaringiz va sozlamalaringiz joyida qoladi.' : 'Yangi versiya GitHub sahifasida.') + '</div>' +
+      '<div class="row wrap mt12"><button class="btn grad sm" data-a="upddl">' + ic('download', 'sm') + 'Yuklab olish</button><button class="btn ghost sm" data-a="updlater">Keyinroq</button></div></div>';
+  }
+
+  /* --- O'qish taymeri --- */
+  function tmRing(size) {
+    var r = S.tm.run, sub = r && r.subj ? esc(r.subj) : (r ? (r.phase === 'b' ? 'Dam olish' : 'O\u2018qish') : S.tm.fm + ' daqiqa');
+    return '<div class="tmring ' + (size || '') + (r && r.phase === 'b' ? ' rest' : '') + '" data-tm="ring" style="--p:' + tmPct().toFixed(2) + '" role="timer" aria-live="off">' +
+      '<span class="ring"></span><span class="core"><b class="num" data-tm="t">' + mmss(tmLeft()) + '</b><span>' + sub + '</span></span></div>';
+  }
+  function tmMainBtn(cls) {
+    var r = S.tm.run;
+    if (r && r.end) return '<button class="btn' + cls + '" data-a="tmpause">' + ic('pause', 'sm') + 'Pauza</button>';
+    var label = !r ? 'Boshlash' : tmFresh() && r.n ? 'Keyingi bo\u2018lim' : r.why === 'pray' ? 'Namozdan keyin davom' : 'Davom etish';
+    return '<button class="btn grad' + cls + '" data-a="tmstart">' + ic('play', 'sm') + label + '</button>';
+  }
+  function timerCard() {
+    var r = S.tm.run, td = studyMin(ymd(new Date()));
+    return '<div class="card"><div class="card-h"><div class="card-t">' + ic('timer') + 'O\u2018qish taymeri</div><span class="tiny">Bugun ' + td + ' daqiqa</span></div>' +
+      '<div class="row" style="gap:16px;align-items:center">' + tmRing('sm') + '<div style="flex:1;min-width:0"><div style="font-weight:700">' + tmPhaseText() + '</div>' +
+      '<div class="tiny">' + S.tm.fm + ' daqiqa o\u2018qish, ' + S.tm.bm + ' daqiqa dam olish</div>' +
+      '<div class="row wrap mt12">' + tmMainBtn(' sm') + '<button class="btn ghost sm" data-a="focus">' + ic('focus', 'sm') + 'Diqqat</button>' + (r ? '' : '<button class="btn ghost sm" data-a="go" data-v="taymer">Sozlash</button>') + '</div></div></div></div>';
+  }
+  function viewTimer() {
+    var r = S.tm.run, subs = studySubjects(), cur = r ? r.subj : S.tm.subj;
+    var presets = [[25, 5], [50, 10], [90, 15]];
+    var days = [], mx = 30, wk = 0;
+    for (var i = 6; i >= 0; i--) { var d = addDays(today0(), -i), m = studyMin(ymd(d)); days.push({ d: d, m: m }); wk += m; if (m > mx) mx = m; }
+    var bars = days.map(function (x, i) {
+      var h = x.m ? Math.max(4, Math.round(x.m / mx * 100)) : 0, lab = D.WEEKDAYS[x.d.getDay()] + ': ' + x.m + ' daqiqa';
+      return '<div class="tmbar' + (i === 6 ? ' today' : '') + '" title="' + lab + '" aria-label="' + lab + '" tabindex="0"><span class="v num">' + (x.m || '') + '</span><span class="col"><i style="height:' + h + '%"></i></span><span class="d">' + D.WD_SHORT[x.d.getDay()] + '</span></div>';
+    }).join('');
+    var sw = function (k, on, label, hint) { return '<div class="setting"><div><div class="lbl">' + label + '</div><div class="hint">' + hint + '</div></div><button class="switch' + (on ? ' on' : '') + '" data-a="tmopt" data-v="' + k + '" aria-label="' + label + '"></button></div>'; };
+    var step = function (k, val, label) { return '<div class="setting"><div class="lbl">' + label + '</div><div class="stepper"><button class="round" data-a="tmset" data-v="' + k + '|-1" aria-label="Kamaytirish">' + ic('minus', 'sm') + '</button><b class="num">' + val + '</b><button class="round" data-a="tmset" data-v="' + k + '|1" aria-label="Ko\u2018paytirish">' + ic('plus', 'sm') + '</button></div></div>'; };
+    var extra = r ? '<button class="btn ghost" data-a="tmplus">+5 daqiqa</button><button class="btn ghost" data-a="tmskip">' + (r.phase === 'f' ? 'Dam olishga o\u2018tish' : 'Dam olishni tugatish') + '</button><button class="btn ghost" data-a="tmstop">' + ic('stop', 'sm') + 'Tugatish</button>' : '';
+    return topBar('Diqqat bilan o\u2018qish', 'Taymer', '<button class="btn sm ghost" data-a="focus">' + ic('focus', 'sm') + 'Diqqat rejimi</button>') +
+      '<div class="grid two mt16" style="align-items:start"><div class="stack">' +
+      '<div class="card tm-main"><div class="eyebrow" style="text-align:center">' + tmPhaseText() + (r && r.n ? ' \u00b7 ' + r.n + '-bo\u2018lim tugadi' : '') + '</div>' + tmRing('xl') +
+      '<div class="row wrap tm-btns">' + tmMainBtn('') + extra + '</div></div>' +
+      '<div class="card"><div class="card-t" style="margin-bottom:12px">' + ic('book') + 'Qaysi fan</div><div class="chips">' +
+      '<button class="chip' + (!cur ? ' on' : '') + '" data-a="tmsubj" data-v="">Umumiy</button>' + subs.map(function (x) { return '<button class="chip' + (cur === x ? ' on' : '') + '" data-a="tmsubj" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="tiny mt12">Fanlar dars jadvalingizdan olinadi.</div></div>' +
+      '</div><div class="stack">' +
+      '<div class="card"><div class="card-t" style="margin-bottom:12px">' + ic('clock') + 'Vaqt</div><div class="seg" style="margin-bottom:8px">' + presets.map(function (p) {
+        return '<button class="' + (S.tm.fm === p[0] && S.tm.bm === p[1] ? 'on' : '') + '" data-a="tmpreset" data-v="' + p[0] + '|' + p[1] + '">' + p[0] + ' / ' + p[1] + '</button>';
+      }).join('') + '</div>' + step('fm', S.tm.fm, 'O\u2018qish, daqiqa') + step('bm', S.tm.bm, 'Dam olish, daqiqa') +
+      sw('pray', S.tm.pray, 'Namoz vaqtida to\u2018xtasin', 'Namoz vaqti kirganda taymer pauzaga o\u2018tadi.') +
+      sw('mute', S.tm.mute, 'Diqqat paytida reja eslatmalari jim', 'Namoz eslatmalari baribir keladi.') +
+      sw('sound', S.tm.sound, 'Ovozli signal', 'Bo\u2018lim tugaganda qisqa ohang va tebranish.') + '</div>' +
+      '<div class="card"><div class="card-h"><div class="card-t">' + ic('trophy') + 'O\u2018qish vaqti</div><span class="tiny">7 kunda ' + (wk >= 60 ? Math.floor(wk / 60) + ' soat ' : '') + (wk % 60) + ' daqiqa</span></div>' +
+      '<div class="tmbars" role="img" aria-label="So\u2018nggi 7 kunda o\u2018qish vaqti, daqiqada">' + bars + '</div>' +
+      '<div class="tiny mt8">Bugun ' + studyMin(ymd(new Date())) + ' daqiqa o\u2018qidingiz.</div></div>' +
+      '</div></div>';
+  }
+  function focusHtml() {
+    if (!UI.focus) return '';
+    var r = S.tm.run, np = S.city ? nextPrayer(new Date()) : null, du = studyDua();
+    return '<div class="focus" role="dialog" aria-label="Diqqat rejimi"><button class="iconbtn focus-x" data-a="focusoff" aria-label="Diqqat rejimidan chiqish">' + ic('x') + '</button>' +
+      '<div class="focus-in"><div class="eyebrow">' + tmPhaseText() + (r && r.subj ? ' \u00b7 ' + esc(r.subj) : '') + '</div>' + tmRing('fx') +
+      '<div class="row wrap tm-btns">' + tmMainBtn('') + (r ? '<button class="btn ghost" data-a="tmplus">+5 daqiqa</button>' : '') + '</div>' +
+      (np ? '<div class="chip focus-np">' + ic('crescent', 'sm') + PNAME[np.key] + (np.off ? ' (ertaga)' : '') + ' \u00b7 ' + hm(np.at) + '</div>' : '') +
+      (du ? '<div class="focus-dua"><div class="ar" lang="ar" dir="rtl">' + du.ar + '</div><div class="uz">' + esc(du.uz) + '</div><div class="tiny">' + esc(du.src) + '</div></div>' : '') +
+      (S.tm.mute ? '<div class="tiny">Diqqat paytida reja eslatmalari jim turadi.</div>' : '') + '</div></div>';
   }
 
   /* --- Hafta --- */
@@ -512,9 +796,18 @@
       '<form class="row mt12 wrap" data-f="exam"><input class="inp" name="title" placeholder="Fan nomi" style="flex:2;min-width:140px"><input class="inp" type="date" name="date" style="flex:1;min-width:140px"><button class="btn sm">' + ic('plus', 'sm') + 'Qo\u2018shish</button></form></div>' +
       '<div class="card"><div class="card-t" style="margin-bottom:6px">' + ic('copy') + 'Ma\u2019lumotlar</div><div class="tiny" style="margin-bottom:12px">Hammasi faqat shu qurilmada saqlanadi. Boshqa qurilmaga o\u2018tkazish uchun nusxa olib, u yerda tiklang.</div>' +
       '<div class="row wrap"><button class="btn sm ghost" data-a="export">Nusxa olish</button><button class="btn sm ghost" data-a="import">Tiklash</button>' + (S.tasks.length ? '' : '<button class="btn sm ghost" data-a="sample">Namuna</button>') + '<button class="btn sm ghost" data-a="wipe" style="color:#ff7a95">Hammasini o\u2018chirish</button></div></div>' +
+      menUpdCard() +
       '<div class="card"><details class="terms"><summary>Ogohlantirish</summary>' + termsHtml() + '</details></div>' +
-      '<div class="tiny" style="text-align:center;padding:8px">MIZAN 1.0 \u00b7 Faith. Life. Balance.<br>Muallif: ' + AUTHOR + ' \u00b7 shrift: Manrope, Fraunces, Amiri (OFL)</div>' +
+      '<div class="tiny" style="text-align:center;padding:8px">MIZAN ' + esc(VER) + ' \u00b7 Faith. Life. Balance.<br>Muallif: ' + AUTHOR + ' \u00b7 shrift: Manrope, Fraunces, Amiri (OFL)</div>' +
       '</div></div>';
+  }
+
+  function menUpdCard() {
+    var u = S.upd, st = hasUpdate() ? 'Yangi versiya bor: ' + esc(u.v) : u.at ? 'So\u2018nggi tekshiruv: ' + dateShort(new Date(u.at)) + ', ' + hm(new Date(u.at)) : 'Hali tekshirilmagan';
+    return '<div class="card"><div class="card-t" style="margin-bottom:6px">' + ic('refresh') + 'Yangilanishlar</div>' +
+      '<div class="setting"><div><div class="lbl">Sizdagi versiya: ' + esc(VER) + '</div><div class="hint">' + st + '</div></div>' + (hasUpdate() ? '<button class="btn grad sm" data-a="upddl">' + ic('download', 'sm') + 'Yuklab olish</button>' : '<button class="btn sm ghost" data-a="updnow">Tekshirish</button>') + '</div>' +
+      '<div class="setting"><div><div class="lbl">Yangi versiyani o\u2018zi tekshirsin</div><div class="hint">MIZAN\u2019ning GitHub sahifasidan, 6 soatda bir marta.</div></div><button class="switch' + (u.on ? ' on' : '') + '" data-a="updon" aria-label="Yangi versiyani tekshirish"></button></div>' +
+      '<div class="setting"><div><div class="lbl">Anonim statistika</div><div class="hint">Nechta odam foydalanayotganini bilish uchun kuniga bir marta: tasodifiy raqam, versiya, tizim nomi va vaqt mintaqasi. Ism, reja va shahar yuborilmaydi.</div></div><button class="switch' + (S.stat.off ? '' : ' on') + '" data-a="staton" aria-label="Anonim statistika"></button></div></div>';
   }
 
   /* ---------------- sheet ---------------- */
@@ -530,7 +823,7 @@
         '<p class="tiny terms-note">\u201cBoshlash\u201d tugmasini bosib, ogohlantirish bilan tanishganingizni va ilovadan o\u2018z mas\u2019uliyatingiz ostida foydalanishga rozi ekaningizni bildirasiz.</p>' +
         '<button class="btn grad block mt8" data-a="obsave">Boshlash</button>';
     } else if (s.type === 'terms') {
-      inner = '<h3>Ogohlantirish</h3>' + termsHtml() + '<button class="btn grad block mt8" data-a="termsok">Roziman</button>';
+      inner = '<h3>Ogohlantirish</h3>' + (S.agreed ? '<p class="sub" style="margin-top:-6px">Ogohlantirish yangilandi: internetdan foydalanish haqida band qo\u2018shildi.</p>' : '') + termsHtml() + '<button class="btn grad block mt8" data-a="termsok">Roziman</button>';
     } else if (s.type === 'city') {
       inner = '<h3>Shaharni tanlang</h3><div class="chips wrap" style="flex-wrap:wrap">' + D.CITIES.map(function (c, i) { return '<button class="chip' + (S.city && S.city.name === c.name ? ' on' : '') + '" data-a="cityset" data-v="' + i + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
         '<details class="mt16"><summary class="tiny" style="cursor:pointer;font-weight:700">Ro\u2018yxatda yo\u2018q joy (koordinata bilan)</summary><div class="row mt12 wrap"><input class="inp" id="cc-name" placeholder="Nomi" style="flex:2;min-width:120px"><input class="inp" id="cc-lat" placeholder="Kenglik, 40.78" inputmode="decimal" style="flex:1;min-width:110px"><input class="inp" id="cc-lng" placeholder="Uzunlik, 72.34" inputmode="decimal" style="flex:1;min-width:110px"></div><button class="btn sm mt12" data-a="citycustom">Saqlash</button></details>';
@@ -561,9 +854,10 @@
     if (meta) meta.setAttribute('content', barColor);
     if (UI.barColor !== barColor) { UI.barColor = barColor; N.setBars(barColor, S.theme === 'tong'); }
     var y = window.scrollY;
-    var body = UI.view === 'week' ? viewWeek() : UI.view === 'namoz' ? viewNamoz() : UI.view === 'duo' ? viewDuo() : UI.view === 'men' ? viewMen() : viewToday();
+    var body = UI.view === 'week' ? viewWeek() : UI.view === 'namoz' ? viewNamoz() : UI.view === 'duo' ? viewDuo() : UI.view === 'taymer' ? viewTimer() : UI.view === 'men' ? viewMen() : viewToday();
     var active = document.activeElement, keep = active && active.getAttribute && active.getAttribute('data-f') === 'name' ? active.selectionStart : null;
-    root.innerHTML = shell(body) + sheetHtml();
+    root.innerHTML = shell(body) + sheetHtml() + focusHtml();
+    document.body.classList.toggle('focusing', !!UI.focus);
     if (UI.keepScroll) window.scrollTo(0, y);
     UI.keepScroll = false;
     if (keep != null) { var n = root.querySelector('[data-f="name"]'); if (n) { n.focus(); try { n.setSelectionRange(keep, keep); } catch (e) { /* */ } } }
@@ -622,7 +916,7 @@
         S.city = { name: nm, lat: la, lng: lo, tz: 5 }; tCache = {}; UI.sheet = null; save(); syncReminders(); break;
       }
       case 'obsave': {
-        S.name = (document.getElementById('ob-name').value || '').trim(); S.agreed = Date.now();
+        S.name = (document.getElementById('ob-name').value || '').trim(); S.agreed = Date.now(); S.termsV = TERMS_V;
         S.city = D.CITIES[+document.getElementById('ob-city').value]; tCache = {};
         UI.sheet = null; save();
         N.requestPermission().then(function () { syncReminders(); });
@@ -689,7 +983,7 @@
       case 'excopy': N.copy(JSON.stringify(S)).then(function (ok) { if (ok) toast('Nusxa olindi'); else { var ta = document.getElementById('ex-text'); ta.select(); toast('Belgilandi: endi nusxalang'); } }); return;
       case 'import': UI.sheet = { type: 'import' }; break;
       case 'imdo': {
-        try { var obj = JSON.parse(document.getElementById('im-text').value); if (!obj || obj.v !== 1) throw 0; S = Object.assign(defaults(), obj); tCache = {}; save(); syncReminders(); UI.sheet = null; toast('Tiklandi'); }
+        try { var obj = JSON.parse(document.getElementById('im-text').value); if (!obj || obj.v !== 1) throw 0; S = fill(obj); S.tm.run = null; tCache = {}; save(); syncReminders(); UI.sheet = null; toast('Tiklandi'); }
         catch (e) { toast('Bu MIZAN nusxasiga o\u2018xshamaydi'); return; }
         break;
       }
@@ -697,7 +991,29 @@
       case 'wipedo': S = defaults(); save(); syncReminders(); UI.sheet = { type: 'onboard' }; UI.view = 'today'; break;
       case 'sample': sample(); toast('Namuna qo\u2018shildi. Xohlagan vaqtda o\u2018chirasiz'); break;
       case 'close': UI.sheet = null; break;
-      case 'termsok': S.agreed = Date.now(); UI.sheet = null; save(); break;
+      case 'termsok': S.agreed = Date.now(); S.termsV = TERMS_V; UI.sheet = null; save(); setTimeout(ping, 1500); break;
+      case 'tmstart': primeAudio(); tmStart(); break;
+      case 'tmpause': tmPause(); break;
+      case 'tmstop': tmStop(); if (UI.focus) focusOff(); toast('Taymer to\u2018xtatildi. Bugun ' + studyMin(td) + ' daqiqa o\u2018qidingiz'); break;
+      case 'tmplus': tmPlus5(); break;
+      case 'tmskip': tmSkip(); break;
+      case 'tmsubj': S.tm.subj = v || ''; if (S.tm.run) S.tm.run.subj = S.tm.subj; save(); break;
+      case 'tmpreset': case 'tmset': {
+        var q = String(v).split('|');
+        if (a === 'tmpreset') { S.tm.fm = +q[0]; S.tm.bm = +q[1]; }
+        else if (q[0] === 'fm') S.tm.fm = Math.max(5, Math.min(180, S.tm.fm + (+q[1] > 0 ? 5 : -5)));
+        else S.tm.bm = Math.max(1, Math.min(60, S.tm.bm + (+q[1] > 0 ? 1 : -1)));
+        if (tmFresh()) S.tm.run.left = S.tm.run.dur = S.tm.fm * 60000;
+        save(); break;
+      }
+      case 'tmopt': S.tm[v] = !S.tm[v]; if (v === 'pray' && S.tm.run && S.tm.run.end && S.tm.run.phase === 'f') S.tm.run.np = tmPrayAt(Date.now()); save(); syncReminders(); break;
+      case 'focus': primeAudio(); if (!S.tm.run) tmStart(); focusOn(); break;
+      case 'focusoff': focusOff(); break;
+      case 'upddl': if (!N.openUrl(updUrl())) toast('Havolani ochib bo\u2018lmadi'); return;
+      case 'updlater': S.upd.hideV = S.upd.v; S.upd.hideUntil = Date.now() + 3 * 864e5; save(); toast('3 kundan keyin yana eslataman'); break;
+      case 'updnow': toast('Tekshirilmoqda'); checkUpdate(true).then(function (ok) { toast(ok === false ? 'Internetga ulanib bo\u2018lmadi' : hasUpdate() ? 'Yangi versiya bor: MIZAN ' + S.upd.v : 'Sizda eng so\u2018nggi versiya'); }); return;
+      case 'updon': S.upd.on = !S.upd.on; save(); break;
+      case 'staton': S.stat.off = !S.stat.off; save(); if (!S.stat.off) ping(); break;
       case 'scrim': if (el === event_target && UI.sheet && UI.sheet.type !== 'onboard' && UI.sheet.type !== 'terms') { UI.sheet = null; } else return; break;
       default: return;
     }
@@ -751,7 +1067,9 @@
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && UI.sheet) { UI.sheet = null; rerender(); }
+    if (e.key === 'Escape' && UI.sheet) { UI.sheet = null; rerender(); return; }
+    if (e.key === 'Escape' && UI.focus) { focusOff(); rerender(); return; }
+    if (e.key === ' ' && UI.focus && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); primeAudio(); if (S.tm.run && S.tm.run.end) tmPause(); else tmStart(); rerender(); return; }
     if (e.key === ' ' && UI.view === 'duo' && UI.duoTab === 'zikr' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); tapDhikr(); }
   });
 
@@ -768,18 +1086,21 @@
       if (n.kind === 'at' && d >= 0 && d < 90000 && !UI.shown[n.id]) { UI.shown[n.id] = 1; banner(n.title, n.body); N.vibrate(300); }
     });
     if (UI.lastDay !== ymd(now)) { UI.lastDay = ymd(now); syncReminders(); rerender(); }
+    ping(); checkUpdate(false);
   }
 
   /* ishga tushirish */
   function start() {
     N.setup();
     if (!S.city || !localStorage.getItem(KEY)) UI.sheet = { type: 'onboard' };
-    else if (!S.agreed) UI.sheet = { type: 'terms' };
+    else if (!S.agreed || (S.termsV || 0) < TERMS_V) UI.sheet = { type: 'terms' };
     UI.lastDay = ymd(new Date());
     render();
     if (S.city) syncReminders();
     if (N.kind === 'electron') N.getAutostart().then(function (on) { if (on != null && !!on !== !!S.autostart) { S.autostart = !!on; save(); } });
     setInterval(tick, 15000);
+    setInterval(tmLoop, 1000);
+    setTimeout(function () { ping(); checkUpdate(false); }, 4000);
     function openFromWidget() {
       N.takeLaunchView().then(function (v) {
         if ((v !== 'namoz' && v !== 'duo') || !S.city) return;
@@ -791,17 +1112,18 @@
     openFromWidget();
     window.addEventListener('kunim-launch', openFromWidget);
     N.onBack(function () {
+      if (UI.focus && !UI.sheet) { focusOff(); rerender(); return true; }
       if (UI.sheet) { if ((UI.sheet.type === 'onboard' && !S.city) || UI.sheet.type === 'terms') return false; UI.sheet = null; rerender(); return true; }
       if (UI.view !== 'today') { UI.view = 'today'; render(); window.scrollTo(0, 0); return true; }
       return false;
     });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); syncReminders(); rerender(); } });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { tmStep(); tick(); syncReminders(); rerender(); if (UI.focus) lockScreen(true); } });
   }
 
   // Android'da localStorage tozalangan bo'lsa, zaxiradan tiklash
   if (!load() && N.kind === 'android') {
     N.getPref('kunim.backup').then(function (b) {
-      if (b) { try { var o = JSON.parse(b); if (o && o.v === 1) { S = Object.assign(defaults(), o); save(); } } catch (e) { /* */ } }
+      if (b) { try { var o = JSON.parse(b); if (o && o.v === 1) { S = fill(o); save(); } } catch (e) { /* */ } }
       start();
     });
   } else start();

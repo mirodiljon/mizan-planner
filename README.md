@@ -46,7 +46,19 @@ Android (bosh ekran vidjetlari bilan) va Windows uchun.
 - 📖 **Kunlik maqsadlar:** o‘qilgan Qur’on sahifalari va ichilgan suv.
 - 🎨 **Uch mavzu:** Gul, Tong va Tun.
 - 📱 **Android vidjetlari:** «Namoz vaqtlari» (keyingi namoz va qolgan vaqt) va «Duo va zikr» (kun duosi va tasbeh).
-- 🔒 **Internetsiz ishlaydi:** hisob ochish shart emas, ma’lumotlar faqat qurilmaning o‘zida saqlanadi. Ilovada reklama, kuzatuv va API kalitlari yo‘q.
+- ⏱️ **O‘qish taymeri:** 25/5, 50/10 yoki 90/15 bo‘limlar, fan tanlash, namoz vaqti kirganda o‘zi pauza qiladi, haftalik o‘qish vaqti grafigi.
+- 🎯 **Diqqat rejimi:** to‘liq ekran taymer, dars oldidan o‘qiladigan duo, diqqat paytida reja eslatmalari jim turadi (namoz eslatmalari baribir keladi).
+- 🔔 **Yangilanish xabari:** yangi versiya chiqsa, ilova o‘zi bildiradi va yuklab olish tugmasini ko‘rsatadi.
+- 🔒 **Hisob ochish shart emas:** rejalar, dars jadvali va boshqa ma’lumotlar faqat qurilmaning o‘zida saqlanadi. Ilovada reklama yo‘q.
+
+## Internetdan nima uchun foydalanadi
+
+Ilova ikki narsa uchun internetga chiqadi, ikkalasini ham «Men» bo‘limida o‘chirib qo‘yish mumkin:
+
+1. **Yangilanishni tekshirish:** 6 soatda bir marta shu repozitoriyning Releases sahifasidan oxirgi versiya raqamini so‘raydi.
+2. **Anonim statistika:** kuniga bir marta tasodifiy raqam, ilova versiyasi, tizim nomi (masalan, Android 14 yoki Windows 11) va vaqt mintaqasini yuboradi. Bu faqat nechta odam foydalanayotganini bilish uchun. Ism, reja, shahar yoki boshqa ma’lumot yuborilmaydi.
+
+Ilovadagi yagona kalit statistika bazasining ochiq (publishable) kalitidir: u bilan faqat bitta sanash qatorini qo‘shish mumkin, hech narsani o‘qib yoki o‘zgartirib bo‘lmaydi.
 
 ## O‘rnatish
 

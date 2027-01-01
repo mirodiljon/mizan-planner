@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Notification, Tray, Menu, ipcMain, nativeImage, clipboard, powerMonitor, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 // Eski "Kunim" nomidagi ma'lumotlar saqlanib qolishi uchun: eski papka bo'lsa, o'shani ishlatamiz
 try { const old = path.join(app.getPath('appData'), 'Kunim'); if (fs.existsSync(old)) app.setPath('userData', old); } catch (e) { /* */ }
@@ -84,6 +85,14 @@ ipcMain.on('schedule', (_e, l) => { if (Array.isArray(l)) { list = l.filter((n) 
 ipcMain.handle('getAutostart', () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('setAutostart', (_e, on) => { app.setLoginItemSettings({ openAtLogin: !!on, args: ['--hidden'] }); return !!on; });
 ipcMain.on('copy', (_e, t) => { if (typeof t === 'string') clipboard.writeText(t); });
+// Faqat MIZAN'ning GitHub sahifasini tashqi brauzerda ochamiz
+ipcMain.on('openExternal', (_e, u) => { if (typeof u === 'string' && /^https:\/\/github\.com\/mirodiljon\/mizan-planner\//.test(u)) shell.openExternal(u); });
+ipcMain.handle('sysinfo', () => {
+  if (process.platform === 'win32') { const b = parseInt(String(os.release()).split('.')[2] || '0', 10); return b >= 22000 ? 'Windows 11' : 'Windows 10'; }
+  return process.platform === 'darwin' ? 'macOS' : 'Linux';
+});
+ipcMain.on('fullscreen', (_e, on) => { if (win) win.setFullScreen(!!on); });
+ipcMain.on('notify', (_e, t, b) => { if (typeof t === 'string' && typeof b === 'string') fire({ title: t.slice(0, 120), body: b.slice(0, 240) }); });
 
 app.on('second-instance', showWin);
 app.whenReady().then(() => {
